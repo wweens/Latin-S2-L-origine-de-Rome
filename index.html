@@ -41,6 +41,30 @@ details{background:#ffffffe3}
 @media print{.session .session-head{grid-template-columns:auto minmax(0,1fr)}}
 
 </style>
+<script id="seance-demandee">
+(() => {
+  const valeurs = new URLSearchParams(location.search).getAll('module');
+  if (valeurs.length !== 1 || !/^[1-9]\d?$/.test(valeurs[0]) || Number(valeurs[0]) > 5) return;
+  document.documentElement.dataset.seance = 's2s' + valeurs[0];
+})();
+</script>
+<style id="une-seance">
+html[data-seance] body > :not(main,.page-bg,.toast,script,style),
+html[data-seance] main > :not(#parcours),
+html[data-seance] main > #parcours > :not(.session),
+html[data-seance="s2s1"] main .session:not(#s2s1),
+html[data-seance="s2s2"] main .session:not(#s2s2),
+html[data-seance="s2s3"] main .session:not(#s2s3),
+html[data-seance="s2s4"] main .session:not(#s2s4),
+html[data-seance="s2s5"] main .session:not(#s2s5) { display:none !important }
+html[data-seance] body main {
+  width:100%; max-width:1190px; margin:0 auto; padding:clamp(6px,1.4vw,16px);
+  box-sizing:border-box;
+}
+html[data-seance] main .session { margin:0; scroll-margin-top:0; min-width:0 }
+html[data-seance] .session-head, html[data-seance] .session-body { overflow-wrap:anywhere }
+
+</style>
 </head>
 <body><div class="page-bg" aria-hidden="true"></div>
 <header class="top"><div class="brand">M. WEENS · LATIN</div><nav><a href="#parcours">Parcours</a><a href="#memo">Mémo</a><a href="#" id="searchBtn">⌕ Rechercher</a></nav></header>
@@ -67,4 +91,22 @@ cards('#troyCards',[['Énée','Prince troyen, fils de Vénus et d’Anchise'],['
 const paradigms={esse:{name:'Esse — être',forms:['sum','es','est','sumus','estis','sunt'],fr:['je suis','tu es','il/elle est','nous sommes','vous êtes','ils/elles sont']},posse:{name:'Posse — pouvoir',forms:['possum','potes','potest','possumus','potestis','possunt'],fr:['je peux','tu peux','il/elle peut','nous pouvons','vous pouvez','ils/elles peuvent']},adesse:{name:'Adesse — être présent',forms:['adsum','ades','adest','adsumus','adestis','adsunt'],fr:['je suis présent','tu es présent','il est présent','nous sommes présents','vous êtes présents','ils sont présents']},abesse:{name:'Abesse — être absent',forms:['absum','abes','abest','absumus','abestis','absunt'],fr:['je suis absent','tu es absent','il est absent','nous sommes absents','vous êtes absents','ils sont absents']}};const persons=['1re sg.','2e sg.','3e sg.','1re pl.','2e pl.','3e pl.'];function showParadigm(k){const p=paradigms[k];$('#sumTable').innerHTML=`<h4>${p.name}</h4><table class="sum-table"><tr><th>Personne</th><th>Latin</th><th>Français</th></tr>${persons.map((x,i)=>`<tr><td>${x}</td><td><b>${p.forms[i]}</b></td><td>${p.fr[i]}</td></tr>`).join('')}</table>`;$$('.tab').forEach(x=>x.classList.toggle('active',x.dataset.k===k))}$('#sumTabs').innerHTML=Object.entries(paradigms).map(([k,v])=>`<button class="tab" data-k="${k}">${v.name.split(' — ')[0]}</button>`).join('');$$('.tab').forEach(b=>b.onclick=()=>showParadigm(b.dataset.k));showParadigm('esse');
 quiz('#troyQuiz',[{q:'Qui porte Anchise sur ses épaules ?',a:['Iule','Énée','Ménélas'],ok:1},{q:'Comment les Grecs entrent-ils dans Troie ?',a:['Grâce à un cheval de bois','Par le Tibre','Avec l’aide de Romulus'],ok:0},{q:'Qui est le fils d’Énée ?',a:['Anchise','Iule','Pâris'],ok:1}]);quiz('#sumQuiz',[{q:'Que signifie « possunt » ?',a:['ils sont absents','ils peuvent','ils survivent'],ok:1},{q:'Comment dit-on « nous sommes » ?',a:['sumus','sunt','estis'],ok:0},{q:'Que signifie le préfixe de « absum » ?',a:['présence','éloignement','pouvoir'],ok:1}]);quiz('#rootsQuiz',[{q:'Quel mot latin est à l’origine de « audition » ?',a:['audio','amo','ago'],ok:0},{q:'Quel verbe a donné « rapt » ?',a:['rapio','puto','pugno'],ok:0},{q:'Quel verbe reconnaît-on dans « pugnacité » ?',a:['fugio','pugno','venio'],ok:1}]);quiz('#conjQuiz',[{q:'« amo, as, are » appartient à la…',a:['1re conjugaison','2e conjugaison','4e conjugaison'],ok:0},{q:'« audio, is, ire » appartient à la…',a:['3e','3e mixte','4e'],ok:2},{q:'Quel modèle possède le -io ?',a:['3e conjugaison','3e mixte','2e conjugaison'],ok:1},{q:'Combien de formes primitives ?',a:['3','5','7'],ok:1}]);quiz('#foundationQuiz',[{q:'Qui est la mère de Romulus et Rémus ?',a:['Créüse','Rhéa Silvia','Athéna'],ok:1},{q:'Quel dieu est leur père ?',a:['Mars','Poséidon','Jupiter'],ok:0},{q:'Quel présent permet à Athéna de gagner ?',a:['Un cheval','Une source salée','Un olivier'],ok:2}]);
 $$('.flip').forEach(c=>{const go=()=>c.classList.toggle('open');c.onclick=go;c.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}});const done=$$('[data-done]');function progress(){const n=done.filter(x=>x.checked).length;$('#progressText').textContent=`${n} séance${n>1?'s':''} sur 5`;$('#progressFill').style.width=n*20+'%';localStorage.setItem('rome-s2-progress',JSON.stringify(done.map(x=>x.checked)));if(n===5){$('#toast').textContent='Voyage accompli !';$('#toast').classList.add('show');setTimeout(()=>$('#toast').classList.remove('show'),2500)}}const saved=JSON.parse(localStorage.getItem('rome-s2-progress')||'[]');done.forEach((x,i)=>{x.checked=!!saved[i];x.onchange=progress});progress();const box=$('#searchbox');$('#searchBtn').onclick=e=>{e.preventDefault();box.classList.add('open');$('#searchInput').focus()};$('#closeSearch').onclick=()=>box.classList.remove('open');box.onclick=e=>{if(e.target===box)box.classList.remove('open')};$('#searchInput').oninput=e=>{const q=e.target.value.toLowerCase();$('#results').innerHTML=q?$$('[data-title]').filter(x=>(x.dataset.title+' '+x.textContent).toLowerCase().includes(q)).map(x=>`<a href="#${x.id}"><b>${$('h3',x).textContent}</b><br><small>${x.dataset.title}</small></a>`).join('')||'<p>Aucun résultat.</p>':'';$$('#results a').forEach(a=>a.onclick=()=>box.classList.remove('open'))};
-</script></body></html>
+</script><script id="afficher-seance">
+(() => {
+  const id = document.documentElement.dataset.seance;
+  if (!id) return;
+  const seance = document.getElementById(id);
+  if (!seance || !seance.classList.contains('session')) {
+    delete document.documentElement.dataset.seance;
+    return;
+  }
+  // Les exercices sont maintenant initialisés. Conserver les références de progression.
+  document.querySelectorAll('main .session').forEach(s => {if (s !== seance) s.remove()});
+  const h = seance.querySelector('.session-head h2, .session-head h3');
+  if (h) {
+    document.title = h.textContent.trim() + ' · M. Weens';
+    document.querySelector('main').setAttribute('aria-label',h.textContent.trim());
+  }
+})();
+</script>
+</body></html>
